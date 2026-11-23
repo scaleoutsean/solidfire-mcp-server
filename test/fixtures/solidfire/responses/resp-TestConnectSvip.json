@@ -1,0 +1,63 @@
+{
+    "id": 1,
+    "result": {
+        "details": {
+            "connected": true,
+            "pingBytes": {
+                "56": {
+                    "individualResponseCodes": [
+                        "Success",
+                        "Success",
+                        "Success",
+                        "Success",
+                        "Success"
+                    ],
+                    "individualResponseTimes": [
+                        "00:00:00.000042",
+                        "00:00:00.000021",
+                        "00:00:00.000012",
+                        "00:00:00.000011",
+                        "00:00:00.000010"
+                    ],
+                    "individualStatus": [
+                        true,
+                        true,
+                        true,
+                        true,
+                        true
+                    ],
+                    "responseTime": "00:00:00.000019",
+                    "successful": true
+                },
+                "1500": {
+                    "individualResponseCodes": [
+                        "Success",
+                        "Success",
+                        "Success",
+                        "Success",
+                        "Success"
+                    ],
+                    "individualResponseTimes": [
+                        "00:00:00.000034",
+                        "00:00:00.000013",
+                        "00:00:00.000011",
+                        "00:00:00.000011",
+                        "00:00:00.000011"
+                    ],
+                    "individualStatus": [
+                        true,
+                        true,
+                        true,
+                        true,
+                        true
+                    ],
+                    "responseTime": "00:00:00.000016",
+                    "successful": true
+                }
+            },
+            "svip": "198.51.100.10"
+        },
+        "duration": "00:00:00.040283",
+        "result": "Passed"
+    }
+}

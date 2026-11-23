@@ -1,0 +1,40 @@
+{
+  "id": 1,
+  "result": {
+    "nodes": [
+      {
+        "associatedFServiceID": 0,
+        "associatedMasterServiceID": 1,
+        "attributes": {},
+        "chassisName": "None",
+        "cip": "198.51.100.20",
+        "cipi": "eth1",
+        "customProtectionDomainName": "__default__",
+        "fibreChannelTargetPortGroup": null,
+        "maintenanceMode": "Disabled",
+        "mip": "192.0.2.20",
+        "mipi": "eth0",
+        "name": "fixture-name",
+        "nodeID": 1,
+        "nodeSlot": "",
+        "platformInfo": {
+          "chassisType": "SFVIRT",
+          "configuredIops": 3000,
+          "containerized": false,
+          "cpuModel": "Intel(R) Xeon(R) CPU E5-2695 v4 @ 2.10GHz",
+          "nodeMemoryGB": 16,
+          "nodeType": "SFDEMO-NE",
+          "platformConfigVersion": "2.150.6.0"
+        },
+        "role": "Storage",
+        "sip": "198.51.100.20",
+        "sipi": "eth1",
+        "softwareVersion": "12.5.0.897",
+        "uuid": "00000000-0000-0000-0000-000000000001",
+        "virtualNetworks": []
+      }
+    ],
+    "pendingActiveNodes": [],
+    "pendingNodes": []
+  }
+}

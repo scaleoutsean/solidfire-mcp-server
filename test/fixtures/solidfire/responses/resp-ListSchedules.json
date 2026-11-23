@@ -1,0 +1,80 @@
+{
+  "id": 1,
+  "result": {
+    "schedules": [
+      {
+        "attributes": {
+          "frequency": "Days Of Week"
+        },
+        "hasError": false,
+        "hours": 0,
+        "lastRunStatus": "Success",
+        "lastRunTimeStarted": null,
+        "minutes": 5,
+        "monthdays": [],
+        "paused": false,
+        "recurring": true,
+        "runNextInterval": false,
+        "scheduleID": 1,
+        "scheduleInfo": {
+          "enableRemoteReplication": true,
+          "enableSerialCreation": true,
+          "name": "fixture-name",
+          "retention": "168:0:00",
+          "volumeID": "1"
+        },
+        "scheduleName": "daily",
+        "scheduleType": "Snapshot",
+        "startingDate": null,
+        "toBeDeleted": false,
+        "weekdays": [
+          {
+            "day": 1,
+            "offset": 1
+          },
+          {
+            "day": 2,
+            "offset": 1
+          },
+          {
+            "day": 3,
+            "offset": 1
+          },
+          {
+            "day": 4,
+            "offset": 1
+          },
+          {
+            "day": 5,
+            "offset": 1
+          }
+        ]
+      },
+      {
+        "attributes": {
+          "frequency": "Time Interval"
+        },
+        "hasError": false,
+        "hours": 0,
+        "lastRunStatus": "Success",
+        "lastRunTimeStarted": null,
+        "minutes": 11,
+        "monthdays": [],
+        "paused": false,
+        "recurring": true,
+        "runNextInterval": false,
+        "scheduleID": 2,
+        "scheduleInfo": {
+          "name": "fixture-name",
+          "retention": "1:11:00",
+          "volumeID": "2"
+        },
+        "scheduleName": "minutely",
+        "scheduleType": "Snapshot",
+        "startingDate": null,
+        "toBeDeleted": false,
+        "weekdays": []
+      }
+    ]
+  }
+}

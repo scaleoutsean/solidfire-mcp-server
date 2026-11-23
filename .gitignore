@@ -1,3 +1,5 @@
 reference
 .env
 .dev.vars
+PLAN.md
+node_modules

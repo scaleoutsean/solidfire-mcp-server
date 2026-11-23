@@ -1,0 +1,253 @@
+{
+  "id": 1,
+  "result": {
+    "accounts": [
+      {
+        "accountID": 1,
+        "attributes": {},
+        "enableChap": true,
+        "initiatorSecret": "<redacted>",
+        "status": "active",
+        "storageContainerID": "00000000-0000-0000-0000-000000000000",
+        "targetSecret": "<redacted>",
+        "username": "fixture-user",
+        "volumes": [
+          1,
+          2
+        ]
+      }
+    ],
+    "clusterAdmins": [
+      {
+        "access": [
+          "administrator"
+        ],
+        "attributes": null,
+        "authMethod": "Cluster",
+        "clusterAdminID": 1,
+        "username": "fixture-user"
+      },
+      {
+        "access": [
+          "read",
+          "reporting",
+          "supportAdmin"
+        ],
+        "attributes": {},
+        "authMethod": "Cluster",
+        "clusterAdminID": 7,
+        "username": "fixture-user"
+      }
+    ],
+    "clusterInfo": {
+      "attributes": {},
+      "defaultProtectionScheme": "singleHelix",
+      "enabledProtectionSchemes": [
+        "singleHelix"
+      ],
+      "encryptionAtRestState": "disabled",
+      "ensemble": [
+        "192.0.2.20"
+      ],
+      "mvip": "192.0.2.10",
+      "mvipInterface": "eth0",
+      "mvipNodeID": 1,
+      "mvipVlanTag": "0",
+      "name": "fixture-name",
+      "repCount": 1,
+      "softwareEncryptionAtRestState": "disabled",
+      "supportedProtectionSchemes": [
+        "singleHelix"
+      ],
+      "svip": "198.51.100.10",
+      "svipInterface": "eth1",
+      "svipNodeID": 1,
+      "svipVlanTag": "0",
+      "uniqueID": "fixture-cluster",
+      "uuid": "00000000-0000-0000-0000-000000000001"
+    },
+    "defaultQoS": {
+      "burstIOPS": 15000,
+      "burstTime": 60,
+      "curve": {
+        "4096": 100,
+        "8192": 160,
+        "16384": 270,
+        "32768": 500,
+        "65536": 1000,
+        "131072": 1950,
+        "262144": 3900,
+        "524288": 7600,
+        "1048576": 15000
+      },
+      "maxIOPS": 15000,
+      "minIOPS": 50
+    },
+    "features": [
+      {
+        "enabled": false,
+        "feature": "Vvols"
+      },
+      {
+        "enabled": false,
+        "feature": "SnapMirror"
+      },
+      {
+        "enabled": false,
+        "feature": "Fips"
+      },
+      {
+        "enabled": false,
+        "feature": "FipsDrives"
+      }
+    ],
+    "initiators": [],
+    "ldapConfiguration": {
+      "authType": "SearchAndBind",
+      "enabled": false,
+      "groupSearchBaseDN": "",
+      "groupSearchCustomFilter": "",
+      "groupSearchType": "ActiveDirectory",
+      "searchBindDN": "",
+      "serverURIs": [],
+      "userDNTemplate": "",
+      "userSearchBaseDN": "",
+      "userSearchFilter": ""
+    },
+    "ntp": {
+      "broadcastclient": false,
+      "servers": [
+        "0.us.pool.ntp.org",
+        "1.us.pool.ntp.org",
+        "2.us.pool.ntp.org",
+        "3.us.pool.ntp.org"
+      ]
+    },
+    "qosPolicies": [],
+    "remoteHosts": [],
+    "schedules": [],
+    "snmp": {
+      "enabled": false,
+      "networks": [
+        {
+          "access": "ro",
+          "cidr": 0,
+          "community": "fixture-community",
+          "network": "localhost"
+        }
+      ],
+      "snmpV3Enabled": false
+    },
+    "tlsCiphers": {
+      "mandatoryCiphers": [
+        "ECDHE-RSA-AES256-SHA384",
+        "ECDHE-RSA-AES256-GCM-SHA384"
+      ],
+      "supplementalCiphers": [
+        "ECDHE-RSA-AES128-SHA256",
+        "ECDHE-RSA-AES128-GCM-SHA256"
+      ]
+    },
+    "virtualNetworks": [],
+    "volumeAccessGroupLunAssignments": [],
+    "volumeAccessGroups": [],
+    "volumes": [
+      {
+        "access": "readWrite",
+        "accountID": 1,
+        "attributes": {},
+        "blockSize": 4096,
+        "createTime": "2026-11-18T04:05:37Z",
+        "currentProtectionScheme": "singleHelix",
+        "deleteTime": "",
+        "enable512e": false,
+        "enableSnapMirrorReplication": false,
+        "fifoSize": 5,
+        "iqn": "iqn.2000-01.example:fixture",
+        "lastAccessTime": "2026-11-18T05:07:20Z",
+        "lastAccessTimeIO": "2026-11-18T05:07:20Z",
+        "minFifoSize": 0,
+        "name": "fixture-name",
+        "previousProtectionScheme": null,
+        "purgeTime": "",
+        "qos": {
+          "burstIOPS": 500,
+          "burstTime": 60,
+          "curve": {
+            "4096": 100,
+            "8192": 160,
+            "16384": 270,
+            "32768": 500,
+            "65536": 1000,
+            "131072": 1950,
+            "262144": 3900,
+            "524288": 7600,
+            "1048576": 15000
+          },
+          "maxIOPS": 150,
+          "minIOPS": 50
+        },
+        "qosPolicyID": null,
+        "scsiEUIDeviceID": "68656c3000000001f47acc0100000000",
+        "scsiNAADeviceID": "6f47acc10000000068656c3000000001",
+        "sliceCount": 1,
+        "status": "active",
+        "totalSize": 1073741824,
+        "virtualVolumeID": null,
+        "volumeAccessGroups": [],
+        "volumeConsistencyGroupUUID": "4b801f89-1f64-4842-8ed3-d95ddeb7e35c",
+        "volumeID": 1,
+        "volumePairs": [],
+        "volumeUUID": "8ab0e5a2-ad1c-429a-9ee5-79186d310180"
+      },
+      {
+        "access": "readWrite",
+        "accountID": 1,
+        "attributes": {},
+        "blockSize": 4096,
+        "createTime": "2026-11-18T04:05:53Z",
+        "currentProtectionScheme": "singleHelix",
+        "deleteTime": "",
+        "enable512e": true,
+        "enableSnapMirrorReplication": false,
+        "fifoSize": 5,
+        "iqn": "iqn.2000-01.example:fixture",
+        "lastAccessTime": "2026-11-18T05:07:20Z",
+        "lastAccessTimeIO": "2026-11-18T05:07:20Z",
+        "minFifoSize": 0,
+        "name": "fixture-name",
+        "previousProtectionScheme": null,
+        "purgeTime": "",
+        "qos": {
+          "burstIOPS": 500,
+          "burstTime": 60,
+          "curve": {
+            "4096": 100,
+            "8192": 160,
+            "16384": 270,
+            "32768": 500,
+            "65536": 1000,
+            "131072": 1950,
+            "262144": 3900,
+            "524288": 7600,
+            "1048576": 15000
+          },
+          "maxIOPS": 150,
+          "minIOPS": 50
+        },
+        "qosPolicyID": null,
+        "scsiEUIDeviceID": "68656c3000000002f47acc0100000000",
+        "scsiNAADeviceID": "6f47acc10000000068656c3000000002",
+        "sliceCount": 1,
+        "status": "active",
+        "totalSize": 2147483648,
+        "virtualVolumeID": null,
+        "volumeAccessGroups": [],
+        "volumeConsistencyGroupUUID": "03d67bfe-6f3b-46b1-a4b2-f8ad63cc2005",
+        "volumeID": 2,
+        "volumePairs": [],
+        "volumeUUID": "ce5afa47-bbcc-4709-b4c8-440b35a7e383"
+      }
+    ]
+  }
+}
