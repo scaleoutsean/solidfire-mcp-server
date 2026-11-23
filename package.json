@@ -1,0 +1,43 @@
+{
+  "name": "@scaleoutsean/solidfire-mcp",
+  "version": "1.0.0",
+  "description": "MCP documentation and local read-only tools for NetApp SolidFire Element OS",
+  "type": "module",
+  "bin": {
+    "solidfire-mcp": "dist/stdio.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:worker": "wrangler deploy --dry-run",
+    "dev:worker": "wrangler dev",
+    "generate:catalog": "node scripts/generate-catalog.mjs reference/postman/SolidFire-Element12.7-PostmanCollection-20221212.json src/generated/catalog.ts",
+    "test": "npm run build:tests && node --test .test-dist/test/**/*.test.js",
+    "build:tests": "tsc -p tsconfig.test.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check": "npm run typecheck && npm test && npm run build:worker"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/scaleoutsean/solidfire-mcp-server.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "bugs": {
+    "url": "https://github.com/scaleoutsean/solidfire-mcp-server/issues"
+  },
+  "homepage": "https://github.com/scaleoutsean/solidfire-mcp-server#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.166.0"
+  }
+}

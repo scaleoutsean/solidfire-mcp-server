@@ -1,0 +1,47 @@
+#!/usr/bin/env node
+
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+
+import { loadSolidFireConfig } from "./config.js";
+import { registerDocumentationTools } from "./documentation.js";
+import { registerSolidFireTools } from "./operations.js";
+import { SolidFireClient } from "./solidfire-client.js";
+
+export function createLocalServer(): McpServer {
+  const server = new McpServer({
+    name: "solidfire-mcp",
+    version: "1.0.0",
+  });
+  let client: SolidFireClient | undefined;
+
+  registerDocumentationTools(server);
+  registerSolidFireTools(
+    server,
+    () => {
+      if (!client) {
+        const config = loadSolidFireConfig();
+        if (!config.rejectUnauthorized) {
+          process.stderr.write(
+            "solidfire-mcp: WARNING: TLS certificate validation is disabled by SOLIDFIRE_INSECURE_TLS=true.\n",
+          );
+        }
+        client = new SolidFireClient(config);
+      }
+      return client;
+    },
+  );
+  return server;
+}
+
+async function main(): Promise<void> {
+  const server = createLocalServer();
+  const transport = new StdioServerTransport();
+  await server.connect(transport);
+}
+
+void main().catch((error: unknown) => {
+  const message = error instanceof Error ? error.message : "Unknown startup error.";
+  process.stderr.write(`solidfire-mcp: ${message}\n`);
+  process.exitCode = 1;
+});

@@ -2,4 +2,11 @@ reference
 .env
 .dev.vars
 PLAN.md
+node_modules/
+dist/
+.test-dist/
+.wrangler/
+.dev.vars.*
+npm-debug.log*
 node_modules
+wrangler.jsonc
