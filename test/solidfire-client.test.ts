@@ -63,13 +63,18 @@ test("routes cluster tools to the MVIP and redacts returned secrets", async () =
   });
 });
 
-test("the operational allowlist contains only the five planned methods", () => {
+test("the operational allowlist contains only the supported read-only methods", () => {
   assert.deepEqual([...ALLOWED_METHODS], [
     "GetClusterStructure",
     "TestConnectSvip",
     "GetAPI",
     "ListSchedules",
     "GetLimits",
+    "ListAllNodes",
+    "ListActiveVolumes",
+    "ListVolumes",
+    "ListQoSPolicies",
+    "ListVolumeStats",
   ]);
 });
 

@@ -7,7 +7,7 @@ A split-horizon MCP server for NetApp SolidFire Element OS:
   - SolidFire MCP server is tested and developed on version 12.5. Other
     versions should work as well, and recent SolidFire can work with 12.5
     (just point your JSON RPC path at 12.7)
-- The npm package runs locally over stdio and additionally exposes five
+- The npm package runs locally over stdio and additionally exposes
   explicitly allowlisted, read-only cluster tools.
   - Use these from agents or tools that need to know about storage, or
     use these as templates to add additional tools
@@ -40,11 +40,30 @@ Use solidfire-docs to search for GetClusterStructure.
 | `get_api` | `GetAPI` | MVIP |
 | `list_schedules` | `ListSchedules` | MVIP |
 | `get_limits` | `GetLimits` | MVIP |
+| `get_qos_analysis` | `ListActiveVolumes`, `ListAllNodes` | MVIP |
+| `get_qos_policy_analysis` | `ListQoSPolicies`, `ListActiveVolumes` | MVIP |
+| `get_volume_qos_analysis` | `ListVolumes`, `ListQoSPolicies`, `ListVolumeStats` | MVIP |
 
 Sensitive fields in `GetClusterStructure`, including CHAP secrets, are replaced
 with `<redacted>` before an MCP response is returned.
 
-Example to get cluster limits (`GetClusterLimits`):
+The QoS tools are read-only and include virtual volumes. Cluster analysis sums
+active-volume QoS commitments and estimates N-1 rated IOPS by subtracting the
+largest active storage-node rating from the total. The estimate is unavailable
+for fewer than two storage nodes, missing ratings or node roles, pending-active
+nodes, or nodes in maintenance. It is not a guarantee of placement, node health,
+or performance. The sum of maximums is informational, not a reservation.
+
+Policy analysis highlights identical limits and policies with the same minimum
+and maximum and burst values within 10%; these are review heuristics, not
+recommendations to merge policies. Custom QoS can be deliberate.
+Volume analysis takes a `volumeID` and includes selected workload attributes and
+current statistics. Statistics are short samples, not evidence of historical
+peaks or sufficient grounds to change QoS. The calls are not an atomic snapshot,
+and volume names or attributes do not establish workload priority. Results may
+contain volume names and workload metadata; share them only as appropriate.
+
+Example to get cluster limits (`GetLimits`):
 
 ```raw
 Use solidfire-local to get limits.

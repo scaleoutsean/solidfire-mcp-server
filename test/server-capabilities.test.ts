@@ -36,7 +36,7 @@ test("public documentation server exposes only documentation tools", async () =>
   ]);
 });
 
-test("local server capabilities add only the five operational tools", async () => {
+test("local server capabilities include the read-only operational tools", async () => {
   const server = new Server({ name: "test-local", version: "1.0.0" });
   registerDocumentationTools(server);
   registerSolidFireTools(
@@ -60,7 +60,10 @@ test("local server capabilities add only the five operational tools", async () =
     "get_api_method",
     "get_cluster_structure",
     "get_limits",
+    "get_qos_analysis",
+    "get_qos_policy_analysis",
     "get_request_example",
+    "get_volume_qos_analysis",
     "list_schedules",
     "search_api_methods",
     "test_connect_svip",

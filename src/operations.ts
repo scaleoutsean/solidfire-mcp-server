@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import * as z from "zod/v4";
 
 import { SolidFireClient } from "./solidfire-client.js";
+import { registerQoSTools } from "./qos-analysis.js";
 
 const toolResult = (result: unknown) => ({
   content: [{ type: "text" as const, text: JSON.stringify(result, null, 2) }],
@@ -16,6 +17,7 @@ export function registerSolidFireTools(
   server: McpServer,
   clientFactory: () => SolidFireClient,
 ): void {
+  registerQoSTools(server, clientFactory);
   const call = async <T>(
     method:
       | "GetClusterStructure"

@@ -10,6 +10,11 @@ export const ALLOWED_METHODS = [
   "GetAPI",
   "ListSchedules",
   "GetLimits",
+  "ListAllNodes",
+  "ListActiveVolumes",
+  "ListVolumes",
+  "ListQoSPolicies",
+  "ListVolumeStats",
 ] as const;
 
 export type AllowedMethod = (typeof ALLOWED_METHODS)[number];
