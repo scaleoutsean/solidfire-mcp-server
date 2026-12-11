@@ -99,7 +99,7 @@ If you use these often, consider shorter names, e.g. `sf-api` and `sf-dc1`, for 
 
 ## Local configuration
 
-Copy `env.example` and populate it for the host launching the MCP server:
+Copy `env.example` and populate it for the host launching the MCP server. Include the optional SFC-related variables if you plan to query InfluxDB:
 
 ```dotenv
 SF_HOST=solidfire-mvip.example.net
