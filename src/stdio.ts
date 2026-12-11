@@ -5,6 +5,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 
 import { loadSolidFireConfig } from "./config.js";
 import { registerDocumentationTools } from "./documentation.js";
+import { registerOptionalInfluxTools } from "./influx-history.js";
 import { registerSolidFireTools } from "./operations.js";
 import { SolidFireClient } from "./solidfire-client.js";
 
@@ -16,6 +17,7 @@ export function createLocalServer(): McpServer {
   let client: SolidFireClient | undefined;
 
   registerDocumentationTools(server);
+  registerOptionalInfluxTools(server);
   registerSolidFireTools(
     server,
     () => {

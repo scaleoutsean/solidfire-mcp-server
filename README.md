@@ -63,6 +63,32 @@ peaks or sufficient grounds to change QoS. The calls are not an atomic snapshot,
 and volume names or attributes do not establish workload priority. Results may
 contain volume names and workload metadata; share them only as appropriate.
 
+### Optional SFC history
+
+The local server can optionally query a [SolidFire Collector (SFC)](https://github.com/scaleoutsean/sfc/) database in
+InfluxDB 3 Core. It is disabled by default and is not available on the public Worker. Set the following environment variables for the MCP server:
+
+```dotenv
+INFLUX_ENABLED=true
+INFLUX_HOST=https://influxdb.example.net:8181
+INFLUX_DATABASE=sfc
+INFLUX_TOKEN=replace-me
+INFLUX_ROOT_CA_CERT=/path/to/influxdb-root-ca.crt
+```
+
+`INFLUX_ROOT_CA_CERT` is optional when the certificate chains to a trusted system CA. The host must resolve from the MCP server and match the certificate; an IP address such as `127.0.0.1` will fail verification unless it appears in
+the certificate. Use a dedicated query-only token where supported, and supply it securely through the MCP client's environment. Missing required settings or an invalid host prevent startup; certificate, connection and query errors are
+reported when a tool is called.
+
+| Tool | Inputs | Result |
+| --- | --- | --- |
+| `get_volume_performance_history` | `cluster`, `volumeID`, optional `lookbackHours` | Sampled IOPS, latency, throttling and burst credit |
+| `get_cluster_capacity_history` | `cluster`, optional `lookbackHours` | Last observed used, maximum used, provisioned and maximum provisioned bytes per bucket, as decimal strings |
+
+Cluster is the exact SFC cluster name. The lookback defaults to 24 hours and is limited to 1–720 hours. Bucket width is selected automatically to keep results bounded. Results include sample counts and time bounds; empty buckets are
+omitted. Averages and sampled maxima can miss peaks, and data gaps can mislead capacity extrapolations. Capacity byte counts are strings to preserve precision for values beyond JavaScript's safe integer range. The SFC schema may vary with
+collector configuration; missing required tables or columns cause a query error. Historical QoS limits are not available in the observed schema, so current limits must not be presented as historical limits. Results may contain operational metrics and cluster identifiers; share them only as appropriate.
+
 Example to get cluster limits (`GetLimits`):
 
 ```raw
@@ -87,9 +113,7 @@ SF_ROOT_CA_CERT=/path/to/root-ca.crt
 SF_REQUEST_TIMEOUT_MS=30000
 ```
 
-Set `SOLIDFIRE_INSECURE_TLS=true` only for controlled development. The server
-prints a warning to stderr when certificate validation is disabled. The normal
-default validates TLS and optionally trusts `SF_ROOT_CA_CERT`.
+Set `SOLIDFIRE_INSECURE_TLS=true` only for controlled development. The server prints a warning to stderr when certificate validation is disabled. The normal default validates TLS and optionally trusts `SF_ROOT_CA_CERT`.
 
 Configure the stdio command with the environment loaded by your MCP client:
 
@@ -112,8 +136,7 @@ Configure the stdio command with the environment loaded by your MCP client:
 
 ## How to use
 
-The MCP endpoint is `/mcp`. Do not configure the bare custom-domain root or the
-MCP client will try a different protocol after receiving its 404 response.
+The MCP endpoint is `/mcp`. Do not configure the bare custom-domain root or the MCP client will try a different protocol after receiving its 404 response.
 
 ### Public documentation only
 
@@ -130,8 +153,7 @@ Add the hosted, authless MCP server to your MCP client:
 }
 ```
 
-Some clients call the transport `"streamable-http"` instead of `"http"`. The
-URL remains the same.
+Some clients call the transport `"streamable-http"` instead of `"http"`. The URL remains the same.
 
 This mode provides only:
 
@@ -144,8 +166,7 @@ It never connects to a SolidFire cluster and does not accept credentials.
 
 ### Public documentation plus local operations
 
-Register both servers. The names must be different because one uses HTTP and
-the other uses stdio:
+Register both servers. The names must be different because one uses HTTP and the other uses stdio:
 
 ```json
 {
@@ -174,9 +195,7 @@ the other uses stdio:
 `solidfire-password` is client input prompt to authenticate against the SolidFire API.
 If authentication fails (code 401), add environment variable `SF_PASSWORD` and reload MCP server (see local troubleshooting at the bottom for more).
 
-Use `SF_NODE_HOST` and `SF_NODE_PORT` only when `test_connect_svip` is needed.
-The local server also includes the documentation tools, so registering the
-public server is optional for that client.
+Use `SF_NODE_HOST` and `SF_NODE_PORT` only when `test_connect_svip` is needed. The local server also includes the documentation tools, so registering the public server is optional for that client.
 
 ### Fully local from this checkout
 
@@ -216,16 +235,13 @@ To run a local copy of the public Worker:
 npm run dev:worker
 ```
 
-Wrangler prints its local URL. Add `/mcp` to that URL when configuring the MCP
-client, for example:
+Wrangler prints its local URL. Add `/mcp` to that URL when configuring the MCP client, for example:
 
 ```text
 http://127.0.0.1:8787/mcp
 ```
 
-Register this local HTTP endpoint alongside the local stdio server if testing
-both deployment modes. The local Worker still exposes documentation tools
-only.
+Register this local HTTP endpoint alongside the local stdio server if testing both deployment modes. The local Worker still exposes documentation tools only.
 
 ### Troubleshooting remote connections
 
@@ -263,15 +279,13 @@ npm test
 npm run build:worker
 ```
 
-The generated catalog is checked in, so normal builds do not require the
-ignored `reference/` directory. To regenerate it locally:
+The generated catalog is checked in, so normal builds do not require the ignored `reference/` directory. To regenerate it locally:
 
 ```sh
 npm run generate:catalog
 ```
 
-Cloudflare development and deployment use `wrangler.jsonc`. The Worker is
-stateless, has no outbound fetch path, and limits MCP POST bodies to 32 KB.
+Cloudflare development and deployment use `wrangler.jsonc`. The Worker is stateless, has no outbound fetch path, and limits MCP POST bodies to 32 KB.
 
 ```sh
 cp wrangler.example.jsonc wrangler.jsonc
@@ -283,6 +297,8 @@ npm run dev:worker
 - Credentials are read from process environment only and are never persisted.
 - Authorization headers and request bodies are not logged.
 - Public mode registers no SolidFire operational tools.
+- Optional InfluxDB history uses predefined, parameterized read-only SQL over
+  certificate-verified HTTPS; it does not expose arbitrary SQL or writes.
 - The operational allowlist rejects every method not listed above.
 - `GetAccounts`-class operations are deliberately excluded because their
   responses can contain CHAP credentials.
