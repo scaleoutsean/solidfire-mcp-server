@@ -17,22 +17,20 @@ export function createLocalServer(): McpServer {
   let client: SolidFireClient | undefined;
 
   registerDocumentationTools(server);
-  registerOptionalInfluxTools(server);
-  registerSolidFireTools(
-    server,
-    () => {
-      if (!client) {
-        const config = loadSolidFireConfig();
-        if (!config.rejectUnauthorized) {
-          process.stderr.write(
-            "solidfire-mcp: WARNING: TLS certificate validation is disabled by SOLIDFIRE_INSECURE_TLS=true.\n",
-          );
-        }
-        client = new SolidFireClient(config);
+  const clientFactory = () => {
+    if (!client) {
+      const config = loadSolidFireConfig();
+      if (!config.rejectUnauthorized) {
+        process.stderr.write(
+          "solidfire-mcp: WARNING: TLS certificate validation is disabled by SOLIDFIRE_INSECURE_TLS=true.\n",
+        );
       }
-      return client;
-    },
-  );
+      client = new SolidFireClient(config);
+    }
+    return client;
+  };
+  registerOptionalInfluxTools(server, process.env, clientFactory);
+  registerSolidFireTools(server, clientFactory);
   return server;
 }
 

@@ -10,11 +10,16 @@ export const ALLOWED_METHODS = [
   "GetAPI",
   "ListSchedules",
   "GetLimits",
+  "GetClusterCapacity",
+  "GetClusterInfo",
+  "GetAccountEfficiency",
   "ListAllNodes",
   "ListActiveVolumes",
+  "ListAccounts",
   "ListVolumes",
   "ListQoSPolicies",
   "ListVolumeStats",
+  "ListSnapshots",
 ] as const;
 
 export type AllowedMethod = (typeof ALLOWED_METHODS)[number];

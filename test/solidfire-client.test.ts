@@ -70,11 +70,16 @@ test("the operational allowlist contains only the supported read-only methods", 
     "GetAPI",
     "ListSchedules",
     "GetLimits",
+    "GetClusterCapacity",
+    "GetClusterInfo",
+    "GetAccountEfficiency",
     "ListAllNodes",
     "ListActiveVolumes",
+    "ListAccounts",
     "ListVolumes",
     "ListQoSPolicies",
     "ListVolumeStats",
+    "ListSnapshots",
   ]);
 });
 

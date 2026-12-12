@@ -55,10 +55,12 @@ test("local server capabilities include the read-only operational tools", async 
   );
 
   assert.deepEqual(await listTools(server), [
+    "get_account_analysis",
     "get_api",
     "get_api_catalog",
     "get_api_method",
     "get_cluster_structure",
+    "get_csi_analysis",
     "get_limits",
     "get_qos_analysis",
     "get_qos_policy_analysis",

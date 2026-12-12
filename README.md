@@ -40,9 +40,11 @@ Use solidfire-docs to search for GetClusterStructure.
 | `get_api` | `GetAPI` | MVIP |
 | `list_schedules` | `ListSchedules` | MVIP |
 | `get_limits` | `GetLimits` | MVIP |
-| `get_qos_analysis` | `ListActiveVolumes`, `ListAllNodes` | MVIP |
+| `get_qos_analysis` | `ListActiveVolumes`, `ListAllNodes`, `GetClusterCapacity` | MVIP |
 | `get_qos_policy_analysis` | `ListQoSPolicies`, `ListActiveVolumes` | MVIP |
 | `get_volume_qos_analysis` | `ListVolumes`, `ListQoSPolicies`, `ListVolumeStats` | MVIP |
+| `get_account_analysis` | `ListActiveVolumes`, `GetClusterStructure`, optionally `GetAccountEfficiency` | MVIP |
+| `get_csi_analysis` | `ListActiveVolumes`, `ListAccounts`, `ListVolumeStats` | MVIP |
 
 Sensitive fields in `GetClusterStructure`, including CHAP secrets, are replaced
 with `<redacted>` before an MCP response is returned.
@@ -52,16 +54,40 @@ active-volume QoS commitments and estimates N-1 rated IOPS by subtracting the
 largest active storage-node rating from the total. The estimate is unavailable
 for fewer than two storage nodes, missing ratings or node roles, pending-active
 nodes, or nodes in maintenance. It is not a guarantee of placement, node health,
-or performance. The sum of maximums is informational, not a reservation.
+or performance. It also compares minimum commitments with the current
+`GetClusterCapacity.maxIOPS` estimate; that estimate is not a guaranteed
+capacity and the ratio does not predict actual performance or IOPS reductions.
+The sum of maximums is informational, not a reservation.
 
 Policy analysis highlights identical limits and policies with the same minimum
 and maximum and burst values within 10%; these are review heuristics, not
-recommendations to merge policies. Custom QoS can be deliberate.
+recommendations to merge policies. It also compares custom, policy-assigned
+and unknown-assignment active-volume counts and configured min/max/burst IOPS,
+including each group's share of the total and the custom share's difference
+from its volume share. Zero-denominator percentages are null. A reported policy
+ID is not verified against the policy list; unknown assignments remain separate.
+Disproportionate shares need workload context, and summed max/burst values do
+not represent reservations or simultaneous demand. Custom QoS can be deliberate.
 Volume analysis takes a `volumeID` and includes selected workload attributes and
 current statistics. Statistics are short samples, not evidence of historical
 peaks or sufficient grounds to change QoS. The calls are not an atomic snapshot,
 and volume names or attributes do not establish workload priority. Results may
 contain volume names and workload metadata; share them only as appropriate.
+
+`get_account_analysis` compares active-volume minimum IOPS, provisioned bytes,
+and minimum IOPS per GiB by account ID and name, including custom QoS. Account
+names come from the redacted cluster structure and may be unavailable when
+calls disagree. Accounts without active volumes are omitted. Set
+`includeEfficiency` to `true` to additionally
+call `GetAccountEfficiency` for each included account; its timestamp and
+missing-volume list describe data quality, and its scope may differ from the
+active-volume totals. Missing sizes make the account's capacity and density
+unknown. Differences are not proof of waste or a recommendation to change QoS.
+
+`get_csi_analysis` identifies likely Kubernetes volumes only when all three
+`pv_name`, `pvc_name` and `pvc_namespace` attributes are non-empty, or ([SolidFire CSI](https://github.com/scaleoutsean/solidfire-csi) (recommended) or maybe Trident CSI metadata explicitly identifies the platform as Kubernetes. Attributes are not proof of ownership. Its main `groups` report combines cluster ID, namespace and account; separate rollups are also provided. Other volumes with non-empty attribute maps are counted separately for possible individual inspection; unclassified volumes may include Kubernetes volumes.
+
+The analysis reports provisioned and non-zero bytes, configured min/max/burst IOPS, and summed current actual IOPS samples. Samples may be taken at different times and are not historical or simultaneous; missing sizes or samples make the corresponding total null. Non-zero bytes are not filesystem usage or physical consumption. `k8s_cluster_id` is an optional, user-supplied stable identifier, not a standardized Kubernetes cluster ID. Volumes lacking it share a null cluster group which may represent multiple clusters. Namespace attributes are also optional; conflicting values remain unknown. Deleted volumes are not included. Quota attributes are not summed or interpreted as cluster-wide quotas.  Results include workload and account metadata. 
 
 ### Optional SFC history
 
@@ -72,7 +98,7 @@ InfluxDB 3 Core. It is disabled by default and is not available on the public Wo
 INFLUX_ENABLED=true
 INFLUX_HOST=https://influxdb.example.net:8181
 INFLUX_DATABASE=sfc
-INFLUX_TOKEN=replace-me
+INFLUX_TOKEN=replace-me-with-token-value-not-fs-path
 INFLUX_ROOT_CA_CERT=/path/to/influxdb-root-ca.crt
 ```
 
@@ -84,10 +110,39 @@ reported when a tool is called.
 | --- | --- | --- |
 | `get_volume_performance_history` | `cluster`, `volumeID`, optional `lookbackHours` | Sampled IOPS, latency, throttling and burst credit |
 | `get_cluster_capacity_history` | `cluster`, optional `lookbackHours` | Last observed used, maximum used, provisioned and maximum provisioned bytes per bucket, as decimal strings |
+| `get_volume_qos_policy_history` | `cluster`, `volumeID`, optional `lookbackHours` | First and last sampled assignments and observed policy ID changes |
+| `get_qos_policy_history` | `cluster`, `policyID`, optional `lookbackHours` | Collected policy name and min, max and burst IOPS snapshots |
+| `get_volume_history_analysis` | `cluster`, `volumeID`, optional `lookbackHours` | Current volume and snapshots; sampled performance, non-zero-block usage, size and policy changes |
+| `get_account_performance_history` | `cluster`, `accountID`, optional `lookbackHours` | Sampled account workload and current active-volume commitments |
 
-Cluster is the exact SFC cluster name. The lookback defaults to 24 hours and is limited to 1–720 hours. Bucket width is selected automatically to keep results bounded. Results include sample counts and time bounds; empty buckets are
+Cluster is the exact SFC cluster name. The lookback defaults to 24 hours, except
+for `get_volume_history_analysis`, which defaults to 720 hours (30 days). All
+are limited to 1–720 hours. Bucket width is selected automatically to keep results bounded. Results include sample counts and time bounds; empty buckets are
 omitted. Averages and sampled maxima can miss peaks, and data gaps can mislead capacity extrapolations. Capacity byte counts are strings to preserve precision for values beyond JavaScript's safe integer range. The SFC schema may vary with
-collector configuration; missing required tables or columns cause a query error. Historical QoS limits are not available in the observed schema, so current limits must not be presented as historical limits. Results may contain operational metrics and cluster identifiers; share them only as appropriate.
+collector configuration; missing required tables or columns cause a query error. The policy history tools return up to 1,000 rows and flag truncation. Assignment and policy snapshots are collected independently, potentially at different intervals; changes between samples may be missed. Do not assume a policy snapshot represents the limits in effect at a volume's sample time. Results may contain operational metrics and cluster identifiers; share them only as appropriate.
+
+Volume history also uses `GetClusterInfo`, `ListVolumes`, `ListVolumeStats`,
+`ListQoSPolicies` and `ListSnapshots`. The configured SolidFire cluster name
+must match the SFC name, but matching names do not prove identity. Current
+snapshot count and oldest/newest refer only to snapshots returned now, not
+deleted snapshots. Non-zero-block usage is the number of 4 KiB blocks after
+garbage collection divided by the provisioned volume size; it is not filesystem
+usage or physical consumption. A current value of at least 90% prompts a review
+of filesystem usage and discard/trim behavior, not an automatic diagnosis.
+Historical fullness uses the last collected values per bucket; size and policy
+change histories return up to 1,000 records and flag truncation.
+
+Account performance history also calls `GetClusterInfo`, `GetClusterStructure`
+and `ListActiveVolumes`:
+the configured SolidFire cluster name must match the requested SFC cluster.
+Matching names alone do not prove cluster identity if names are reused.
+Current commitments are not historical commitments. Volume performance samples
+are attributed to the most recent preceding SFC ownership sample within 15
+minutes; unmatched samples are reported separately for the whole cluster.
+Ownership changes, reused IDs and missing samples can make attribution
+incomplete or incorrect. Bucketed IOPS are sums of per-volume sample averages,
+not necessarily simultaneous account averages or peaks. Throttling counts are
+counts of volume samples with a nonzero throttle value, not time throttled.
 
 Example to get cluster limits (`GetLimits`):
 
