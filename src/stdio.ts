@@ -12,7 +12,7 @@ import { SolidFireClient } from "./solidfire-client.js";
 export function createLocalServer(): McpServer {
   const server = new McpServer({
     name: "solidfire-mcp",
-    version: "1.0.0",
+    version: "1.3.0",
   });
   let client: SolidFireClient | undefined;
 
