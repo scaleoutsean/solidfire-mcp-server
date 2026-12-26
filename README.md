@@ -31,6 +31,42 @@ Example that returns API documentation for `GetClusterStructure`:
 Use solidfire-docs to search for GetClusterStructure.
 ```
 
+### Local PowerShell parameter suggestions
+
+The stdio-only `suggest_powershell_parameter` tool (this is my second iteration based on the [idea](https://x.com/dfinke/status/2136198650787463264) by Doug Finke) accepts exactly a `command` and a `parameter` name, without a leading dash.
+
+For example:
+
+```json
+{"command":"Get-SFVolume","parameter":"VolmID"}
+```
+
+It returns `{"suggestion":"VolumeID"}` for a unique close match, or
+`{"suggestion":null}` when there is no unambiguous close match. It ignores
+case, allows transpositions, and accepts at most two edits and at most one edit
+per three input characters. Exact names, aliases, and prefixes are not
+corrected. Clients should first handle valid names, aliases and abbreviations.
+
+The tool requires `pwsh` and a trusted local installation of `SolidFire.Core`.
+It imports that module in a separate PowerShell process and inspects the
+installed cmdlet metadata; the matcher does not execute the cmdlet or make
+cluster requests.
+The server process must see the same SDK version as the client for the
+suggestions to reflect the client's installation. Missing commands or SDKs
+produce a tool error. API request dictionary keys and Python SDK functions are
+not covered.
+
+Send only names, never command lines, values, error records, connection objects,
+or pipeline data. The matcher does not forward or log its inputs. Stdio is a
+local transport, not a sandbox: clients, SDK module initialization and other
+software on the host remain part of the trust boundary. Python and JavaScript
+clients can call the same tool; language-specific tooling should extract names
+locally before making a request.
+
+There's a simpler example in [Awesome SolidFire](https://github.com/scaleoutsean/awesome-solidfire/tree/master/skills/solidfire-powershell) that was the initial implementation based on the original Doug Finke's post. It uses only HTTP.
+
+While the scope of this is limited, it shows how it could be developed for other cmdlets and languages. Unfortunately, NetApp no longer updates the SolidFire SDKs, its Postman file and the documentation are generally lacking, and SolidFire Demo VM hasn't been released since 12.5, so they have effectively neutralized all SolidFire developers who have no current software subscription.
+
 ## Local operational tools
 
 | Tool | SolidFire method | Endpoint |

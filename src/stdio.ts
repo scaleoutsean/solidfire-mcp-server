@@ -7,16 +7,18 @@ import { loadSolidFireConfig } from "./config.js";
 import { registerDocumentationTools } from "./documentation.js";
 import { registerOptionalInfluxTools } from "./influx-history.js";
 import { registerSolidFireTools } from "./operations.js";
+import { registerPowerShellMatcher } from "./powershell-matcher.js";
 import { SolidFireClient } from "./solidfire-client.js";
 
 export function createLocalServer(): McpServer {
   const server = new McpServer({
     name: "solidfire-mcp",
-    version: "1.3.0",
+    version: "1.4.0",
   });
   let client: SolidFireClient | undefined;
 
   registerDocumentationTools(server);
+  registerPowerShellMatcher(server);
   const clientFactory = () => {
     if (!client) {
       const config = loadSolidFireConfig();

@@ -8,6 +8,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createDocumentationServer } from "../src/documentation.js";
 import { registerDocumentationTools } from "../src/documentation.js";
 import { registerSolidFireTools } from "../src/operations.js";
+import { registerPowerShellMatcher } from "../src/powershell-matcher.js";
 import { SolidFireClient } from "../src/solidfire-client.js";
 import { McpServer as Server } from "@modelcontextprotocol/sdk/server/mcp.js";
 
@@ -39,6 +40,7 @@ test("public documentation server exposes only documentation tools", async () =>
 test("local server capabilities include the read-only operational tools", async () => {
   const server = new Server({ name: "test-local", version: "1.0.0" });
   registerDocumentationTools(server);
+  registerPowerShellMatcher(server);
   registerSolidFireTools(
     server,
     () =>
@@ -68,6 +70,7 @@ test("local server capabilities include the read-only operational tools", async 
     "get_volume_qos_analysis",
     "list_schedules",
     "search_api_methods",
+    "suggest_powershell_parameter",
     "test_connect_svip",
   ]);
 });
