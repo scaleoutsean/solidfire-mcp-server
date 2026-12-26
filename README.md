@@ -293,8 +293,8 @@ Use `SF_NODE_HOST` and `SF_NODE_PORT` only when `test_connect_svip` is needed. T
 Build the package:
 
 ```sh
-npm install
-npm run build
+pnpm install
+pnpm run build
 ```
 
 Point the stdio server at the built file:
@@ -323,10 +323,10 @@ For example, after cloning from Github and building, you  `args` path may be `/h
 To run a local copy of the public Worker:
 
 ```sh
-npm run dev:worker
+pnpm run dev:worker
 ```
 
-Wrangler prints its local URL. Add `/mcp` to that URL when configuring the MCP client, for example:
+The `cf` CLI prints its local URL. Add `/mcp` to that URL when configuring the MCP client, for example:
 
 ```text
 http://127.0.0.1:8787/mcp
@@ -364,23 +364,22 @@ Example of a working configuration for `stio` which may require fiddling.
 ## Development
 
 ```sh
-npm install
-npm run build
-npm test
-npm run build:worker
+pnpm install
+pnpm run build
+pnpm test
+pnpm run build:worker
 ```
 
 The generated catalog is checked in, so normal builds do not require the ignored `reference/` directory. To regenerate it locally:
 
 ```sh
-npm run generate:catalog
+pnpm run generate:catalog
 ```
 
-Cloudflare development and deployment use `wrangler.jsonc`. The Worker is stateless, has no outbound fetch path, and limits MCP POST bodies to 32 KB.
+Cloudflare development and deployment use `cloudflare.config.ts` with the `cf` CLI. The Worker is stateless, has no outbound fetch path, and limits MCP POST bodies to 32 KB.
 
 ```sh
-cp wrangler.example.jsonc wrangler.jsonc
-npm run dev:worker
+pnpm run dev:worker
 ```
 
 ## Security

@@ -2,6 +2,7 @@
   "name": "@scaleoutsean/solidfire-mcp",
   "version": "1.4.0",
   "description": "MCP documentation and local read-only tools for NetApp SolidFire Element OS",
+  "packageManager": "pnpm@12.31.0",
   "type": "module",
   "bin": {
     "solidfire-mcp": "dist/stdio.js"
@@ -12,13 +13,16 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "build:worker": "wrangler deploy --dry-run",
-    "dev:worker": "wrangler dev",
+    "build:worker": "cf build",
+    "dev:worker": "cf dev",
     "generate:catalog": "node scripts/generate-catalog.mjs reference/postman/SolidFire-Element12.7-PostmanCollection-20221212.json src/generated/catalog.ts",
-    "test": "npm run build:tests && node --test .test-dist/test/**/*.test.js",
+    "test": "pnpm run build:tests && node --test .test-dist/test/**/*.test.js",
     "build:tests": "tsc -p tsconfig.test.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "check": "npm run typecheck && npm test && npm run build:worker"
+    "check": "pnpm run typecheck && pnpm test && pnpm run build:worker",
+    "deploy": "cf deploy",
+    "dev": "cf dev",
+    "cf-typegen": "cf workers types"
   },
   "repository": {
     "type": "git",
@@ -37,6 +41,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
+    "cf": "^1.4.0",
     "typescript": "^7.0.2",
     "wrangler": "^4.173.1"
   }
