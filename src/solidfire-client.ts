@@ -23,9 +23,11 @@ export const ALLOWED_METHODS = [
 ] as const;
 
 export type AllowedMethod = (typeof ALLOWED_METHODS)[number];
+const BULK_BACKUP_METHODS = ["GetReport", "ListBulkVolumeJobs", "GetAsyncResult", "ListEvents", "StartBulkVolumeRead"] as const;
+export type BulkBackupMethod = (typeof BULK_BACKUP_METHODS)[number];
 
 export interface JsonRpcRequest {
-  method: AllowedMethod;
+  method: AllowedMethod | BulkBackupMethod;
   params: Record<string, unknown>;
   id: number;
 }
@@ -48,7 +50,7 @@ export type JsonRpcSender = (
   config: SolidFireConfig,
 ) => Promise<unknown>;
 
-function endpointFor(config: SolidFireConfig, method: AllowedMethod): URL {
+function endpointFor(config: SolidFireConfig, method: JsonRpcRequest["method"]): URL {
   if (method === "TestConnectSvip") {
     if (!config.nodeHost) {
       throw new Error(
@@ -107,8 +109,9 @@ export async function sendJsonRpc(
 
         response.on("data", (chunk: Buffer) => {
           bytes += chunk.length;
-          if (bytes > 1_048_576) {
-            request.destroy(new Error("SolidFire response exceeded 1 MiB."));
+          const limit = body.method === "GetReport" ? 32 * 1_048_576 : 1_048_576;
+          if (bytes > limit) {
+            request.destroy(new Error(`SolidFire response exceeded ${limit / 1_048_576} MiB.`));
             return;
           }
           chunks.push(chunk);
@@ -148,6 +151,25 @@ export class SolidFireClient {
   constructor(config: SolidFireConfig, sender: JsonRpcSender = sendJsonRpc) {
     this.#config = config;
     this.#sender = sender;
+  }
+
+  get verifiesTls(): boolean {
+    return this.#config.rejectUnauthorized;
+  }
+
+  async callBulkBackup(method: BulkBackupMethod, params: Record<string, unknown> = {}): Promise<unknown> {
+    if (!this.verifiesTls || !BULK_BACKUP_METHODS.includes(method)) {
+      throw new Error("Bulk backup requires a supported RPC and verified cluster TLS.");
+    }
+    const response = (await this.#sender(
+      endpointFor(this.#config, method),
+      { method, params, id: 1 },
+      this.#config,
+    )) as JsonRpcResponse<unknown>;
+    if (!response || typeof response !== "object" || response.error || !("result" in response)) {
+      throw new Error("Element did not return a usable bulk backup result.");
+    }
+    return response.result;
   }
 
   async call<T>(

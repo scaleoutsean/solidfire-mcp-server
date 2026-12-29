@@ -3,6 +3,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
+import { registerBulkBackupTools } from "./bulk-volume.js";
 import { loadSolidFireConfig } from "./config.js";
 import { registerDocumentationTools } from "./documentation.js";
 import { registerOptionalInfluxTools } from "./influx-history.js";
@@ -33,6 +34,7 @@ export function createLocalServer(): McpServer {
   };
   registerOptionalInfluxTools(server, process.env, clientFactory);
   registerSolidFireTools(server, clientFactory);
+  registerBulkBackupTools(server, process.env, clientFactory);
   return server;
 }
 

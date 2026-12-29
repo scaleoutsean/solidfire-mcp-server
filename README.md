@@ -8,7 +8,7 @@ A split-horizon MCP server for NetApp SolidFire Element OS:
     versions should work as well, and recent SolidFire can work with 12.5
     (just point your JSON RPC path at 12.7)
 - The npm package runs locally over stdio and additionally exposes
-  explicitly allowlisted, read-only cluster tools.
+  allowlisted read-only cluster tools and opt-in volume backups.
   - Use these from agents or tools that need to know about storage, or
     use these as templates to add additional tools
 - The public (HTTP) server cannot connect to a SolidFire system and does not accept
@@ -187,6 +187,66 @@ Use solidfire-local to get limits.
 ```
 
 If you use these often, consider shorter names, e.g. `sf-api` and `sf-dc1`, for example.
+
+### Optional volume backups to S3 (stdio only)
+
+Use `start_backup` for an on-demand whole-volume copy and `backup_status` to
+check its Element async handle. `native` is for Element recovery;
+`uncompressed` stores raw segments for a portable block copy. This does not
+schedule backups, prune old generations, or restore volumes.
+
+Set `SF_BACKUP_CONFIG` to the absolute path of a local JSON file. Keep it and
+its adjacent `.state` directory outside the workspace. For example:
+
+```json
+{
+  "clusterConcurrencyLimit": 16,
+  "free_slots_per_node": 1,
+  "profiles": {
+    "s3": {
+      "endpoint": "https://silo.example.net:9000",
+      "region": "us-east-1",
+      "bucket": "solidfire-backups",
+      "format": "native",
+      "accessKeyIdEnv": "SF_BACKUP_S3_ACCESS_KEY",
+      "secretAccessKeyEnv": "SF_BACKUP_S3_SECRET_KEY"
+    }
+  }
+}
+```
+
+Set the named credential variables in the stdio process environment, not in
+the JSON file or in chat. Both stdio and Element need access to the S3 endpoint
+for the normal checked path. The credentials need list access for the
+collision check and write access for the backup. Use an Element hostname
+matching its certificate and configure a trusted CA if needed; backup tools
+refuse insecure cluster TLS.
+
+For example, ask for **a backup of volume 53 using profile `s3`, suffix
+`monday`**. The tool derives the cluster/volume path and accepts an optional
+suffix of 1–64 ASCII letters, digits, or hyphens. It does not accept custom
+paths in tool arguments. `segments`, `native`, and `uncompressed` are reserved
+suffixes. If the selected run is occupied or cannot be verified, the tool
+requires an MCP confirmation form. Clients without form support cannot
+proceed. Reuse can keep both generations and increase storage consumption.
+An S3 check is not a lock against external writers.
+
+Set `clusterConcurrencyLimit` explicitly if Element does not report a cluster
+limit. The tool also checks the live per-node and per-volume limits. It leaves
+one slot per node by default; set `free_slots_per_node` higher to leave more.
+A busy result does not queue or retry. A private journal at
+`<SF_BACKUP_CONFIG>.state/jobs.json` retains handles and reservations across
+stdio restarts. Share the same config path across local clients that should
+share admission accounting. If a start result is unknown, reconcile it in
+Element before clearing its reservation or retrying. After an unclean
+shutdown, only remove a stale `submit.lock` after confirming the submitting
+process is gone and no client is using that journal.
+
+After submission, pass the handle to `backup_status`. It can return the S3
+manifest key on success when Element reports it. Element continues the backup
+if the client disconnects. In Copilot CLI, `/every 10m Check SolidFire
+backup 389 with backup_status and stop polling when it finishes` can track
+the job in the current session.
 
 ## Local configuration
 
@@ -389,7 +449,8 @@ pnpm run dev:worker
 - Public mode registers no SolidFire operational tools.
 - Optional InfluxDB history uses predefined, parameterized read-only SQL over
   certificate-verified HTTPS; it does not expose arbitrary SQL or writes.
-- The operational allowlist rejects every method not listed above.
+- The general operational allowlist remains read-only. Opt-in backups use
+  a separate, fixed set of Element calls.
 - `GetAccounts`-class operations are deliberately excluded because their
   responses can contain CHAP credentials.
 

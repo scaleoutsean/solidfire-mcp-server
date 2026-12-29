@@ -1,7 +1,7 @@
 {
   "name": "@scaleoutsean/solidfire-mcp",
   "version": "1.4.0",
-  "description": "MCP documentation and local read-only tools for NetApp SolidFire Element OS",
+  "description": "MCP documentation, local cluster tools, and optional S3 backups for NetApp SolidFire Element OS",
   "packageManager": "pnpm@12.31.0",
   "type": "module",
   "bin": {
@@ -36,6 +36,7 @@
   },
   "homepage": "https://github.com/scaleoutsean/solidfire-mcp-server#readme",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1197.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },
