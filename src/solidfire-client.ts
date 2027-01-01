@@ -25,9 +25,11 @@ export const ALLOWED_METHODS = [
 export type AllowedMethod = (typeof ALLOWED_METHODS)[number];
 const BULK_BACKUP_METHODS = ["GetReport", "ListBulkVolumeJobs", "GetAsyncResult", "ListEvents", "StartBulkVolumeRead"] as const;
 export type BulkBackupMethod = (typeof BULK_BACKUP_METHODS)[number];
+const VOLUME_WORKSPACE_METHODS = ["CloneVolume", "CopyVolume", "GetAsyncResult"] as const;
+type VolumeWorkspaceMethod = (typeof VOLUME_WORKSPACE_METHODS)[number];
 
 export interface JsonRpcRequest {
-  method: AllowedMethod | BulkBackupMethod;
+  method: AllowedMethod | BulkBackupMethod | VolumeWorkspaceMethod;
   params: Record<string, unknown>;
   id: number;
 }
@@ -155,6 +157,21 @@ export class SolidFireClient {
 
   get verifiesTls(): boolean {
     return this.#config.rejectUnauthorized;
+  }
+
+  async callVolumeWorkspace(method: VolumeWorkspaceMethod, params: Record<string, unknown>): Promise<unknown> {
+    if (!this.verifiesTls || !VOLUME_WORKSPACE_METHODS.includes(method)) {
+      throw new Error("Volume workspace operations require a supported RPC and verified cluster TLS.");
+    }
+    const response = (await this.#sender(
+      endpointFor(this.#config, method),
+      { method, params, id: 1 },
+      this.#config,
+    )) as JsonRpcResponse<unknown>;
+    if (!response || typeof response !== "object" || response.error || !("result" in response)) {
+      throw new Error("Element did not return a usable volume workspace result.");
+    }
+    return response.result;
   }
 
   async callBulkBackup(method: BulkBackupMethod, params: Record<string, unknown> = {}): Promise<unknown> {

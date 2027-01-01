@@ -8,7 +8,7 @@ A split-horizon MCP server for NetApp SolidFire Element OS:
     versions should work as well, and recent SolidFire can work with 12.5
     (just point your JSON RPC path at 12.7)
 - The npm package runs locally over stdio and additionally exposes
-  allowlisted read-only cluster tools and opt-in volume backups.
+  allowlisted read-only cluster tools and opt-in volume workspaces and backups.
   - Use these from agents or tools that need to know about storage, or
     use these as templates to add additional tools
 - The public (HTTP) server cannot connect to a SolidFire system and does not accept
@@ -81,6 +81,7 @@ While the scope of this is limited, it shows how it could be developed for other
 | `get_volume_qos_analysis` | `ListVolumes`, `ListQoSPolicies`, `ListVolumeStats` | MVIP |
 | `get_account_analysis` | `ListActiveVolumes`, `GetClusterStructure`, optionally `GetAccountEfficiency` | MVIP |
 | `get_csi_analysis` | `ListActiveVolumes`, `ListAccounts`, `ListVolumeStats` | MVIP |
+| `find_volumes` | `ListVolumes` | MVIP |
 
 Sensitive fields in `GetClusterStructure`, including CHAP secrets, are replaced
 with `<redacted>` before an MCP response is returned.
@@ -187,6 +188,44 @@ Use solidfire-local to get limits.
 ```
 
 If you use these often, consider shorter names, e.g. `sf-api` and `sf-dc1`, for example.
+
+### Optional volume workspaces (stdio only)
+
+Use a CSI volume reference to identify an existing volume, or call
+`find_volumes` with `{"accountID":10,"name":"golden"}`. The read-only tool
+returns every active exact match in that SolidFire account, including IDs and
+sizes. If more than one matches, use the CSI reference or ask the operator
+which ID to use. Neither write tool accepts a name for an existing volume.
+
+Set `SF_VOLUME_WORKSPACES_ENABLED=true` to enable the following tools. They
+require certificate-verified cluster TLS.
+
+| Tool | Example arguments | Behavior |
+| --- | --- | --- |
+| `clone_volume` | `{"volumeID":53,"snapshotID":7,"name":"agent-workspace"}` | Creates a new volume. Omit `snapshotID` to clone the live volume. For a consistent golden image, use a snapshot taken after the update finishes and the filesystem is quiesced. |
+| `copy_volume` | `{"volumeID":53,"dstVolumeID":86}` | Overwrites all destination data without changing the destination identity or access settings. The volumes must have identical sizes. An optional source `snapshotID` must also match that size. |
+| `volume_job_status` | `{"asyncHandle":42}` | Checks a recent handle returned by this process without consuming the Element result. |
+
+Copy requires an MCP confirmation form with **No** as the default. Stop the
+workload and unmount the destination before approving. The server cannot
+verify host I/O has stopped, and writes during the copy can be lost. If the
+client cannot show the form or no explicit **Yes** is received, nothing is
+submitted.
+
+Both operations stay within the source account by default. To permit specific
+cross-account transfers, set `SF_VOLUME_ACCOUNT_PAIRS` to a JSON array of
+directional `[sourceAccountID, destinationAccountID]` pairs. For example,
+`[[10,20]]` permits transfers from 10 to 20, not the reverse. To clone into
+account 20, pass `newAccountID: 20`. A cross-account clone also requires
+explicit confirmation. Account scoping is not tenant authorization. Enable
+these tools only for trusted operators, especially when Kubernetes or Nomad
+tenants share a SolidFire account.
+
+Wait for `volume_job_status` to report `succeeded` before using the clone or
+remounting the copy destination. The local status tool retains only the most
+recent 1,024 handles and loses them on server restart. In that case, use
+Element `GetAsyncResult` with `keepResult: true` to check the saved handle.
+If submission returns `submission_unknown`, inspect Element before retrying.
 
 ### Optional volume backups to S3 (stdio only)
 
@@ -449,8 +488,8 @@ pnpm run dev:worker
 - Public mode registers no SolidFire operational tools.
 - Optional InfluxDB history uses predefined, parameterized read-only SQL over
   certificate-verified HTTPS; it does not expose arbitrary SQL or writes.
-- The general operational allowlist remains read-only. Opt-in backups use
-  a separate, fixed set of Element calls.
+- The general operational allowlist remains read-only. Opt-in backups and
+  volume workspaces use separate, fixed sets of Element calls.
 - `GetAccounts`-class operations are deliberately excluded because their
   responses can contain CHAP credentials.
 

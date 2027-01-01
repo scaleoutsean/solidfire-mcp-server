@@ -10,6 +10,7 @@ import { registerOptionalInfluxTools } from "./influx-history.js";
 import { registerSolidFireTools } from "./operations.js";
 import { registerPowerShellMatcher } from "./powershell-matcher.js";
 import { SolidFireClient } from "./solidfire-client.js";
+import { registerVolumeWorkspaceTools } from "./volume-workspaces.js";
 
 export function createLocalServer(): McpServer {
   const server = new McpServer({
@@ -35,6 +36,7 @@ export function createLocalServer(): McpServer {
   registerOptionalInfluxTools(server, process.env, clientFactory);
   registerSolidFireTools(server, clientFactory);
   registerBulkBackupTools(server, process.env, clientFactory);
+  registerVolumeWorkspaceTools(server, process.env, clientFactory);
   return server;
 }
 

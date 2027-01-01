@@ -10,6 +10,7 @@ import { registerDocumentationTools } from "../src/documentation.js";
 import { registerSolidFireTools } from "../src/operations.js";
 import { registerPowerShellMatcher } from "../src/powershell-matcher.js";
 import { SolidFireClient } from "../src/solidfire-client.js";
+import { registerVolumeWorkspaceTools } from "../src/volume-workspaces.js";
 import { McpServer as Server } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 async function listTools(server: McpServer): Promise<string[]> {
@@ -41,6 +42,7 @@ test("local server capabilities include the read-only operational tools", async 
   const server = new Server({ name: "test-local", version: "1.0.0" });
   registerDocumentationTools(server);
   registerPowerShellMatcher(server);
+  registerVolumeWorkspaceTools(server, {}, () => assert.fail("Tool listing must not connect to SolidFire."));
   registerSolidFireTools(
     server,
     () =>
@@ -57,6 +59,7 @@ test("local server capabilities include the read-only operational tools", async 
   );
 
   assert.deepEqual(await listTools(server), [
+    "find_volumes",
     "get_account_analysis",
     "get_api",
     "get_api_catalog",
